@@ -18,3 +18,7 @@ python app.py
 ```
 
 Open http://127.0.0.1:5000/ in your browser.
+
+## Deploy on Render (Web Service)
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`
