@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Car Price Prediction — Login &amp; Start Race</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='car-scene.css') }}">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            background:#020617;
+            color:white;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+            overflow-x:hidden;
+            padding:24px 16px 150px;
+        }
+
+        .launch-card{
+            position:relative;
+            z-index:2;
+            width:min(540px, 100%);
+            padding:34px 32px;
+            border-radius:26px;
+            background:rgba(15,23,42,0.72);
+            border:1px solid rgba(255,255,255,0.13);
+            backdrop-filter:blur(20px);
+            box-shadow:0 24px 70px rgba(0,0,0,0.68);
+            transition:opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .launch-card.is-fading{
+            opacity:0;
+            transform:translateY(-18px) scale(0.97);
+        }
+
+        .card-header{
+            text-align:center;
+            margin-bottom:22px;
+        }
+
+        .status-pill{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:6px 14px;
+            border-radius:999px;
+            background:rgba(56,189,248,0.12);
+            border:1px solid rgba(56,189,248,0.35);
+            color:#bae6fd;
+            font-size:11.5px;
+            font-weight:600;
+            letter-spacing:0.08em;
+            text-transform:uppercase;
+            margin-bottom:14px;
+        }
+
+        .status-dot{
+            width:8px;
+            height:8px;
+            border-radius:50%;
+            background:#38bdf8;
+            box-shadow:0 0 10px #38bdf8;
+        }
+
+        h1{
+            font-size:clamp(1.75rem, 3.8vw, 2.35rem);
+            font-weight:800;
+            line-height:1.15;
+            margin-bottom:8px;
+            background:linear-gradient(125deg,#ffffff 0%,#93c5fd 48%,#c4b5fd 100%);
+            -webkit-background-clip:text;
+            background-clip:text;
+            color:transparent;
+        }
+
+        .subtitle{
+            color:#cbd5e1;
+            font-size:13.5px;
+            line-height:1.6;
+        }
+
+        .stats-strip{
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:8px;
+            margin:16px 0 22px;
+        }
+
+        .stat-chip{
+            padding:5px 12px;
+            border-radius:999px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(255,255,255,0.1);
+            font-size:12px;
+            color:#e2e8f0;
+        }
+
+        .stat-chip strong{
+            color:#38bdf8;
+        }
+
+        .login-form{
+            display:flex;
+            flex-direction:column;
+            gap:14px;
+        }
+
+        .input-group{
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+        }
+
+        .input-group label{
+            font-size:13px;
+            font-weight:500;
+            color:#cbd5e1;
+        }
+
+        .input-wrap{
+            position:relative;
+            display:flex;
+            align-items:center;
+        }
+
+        .input-icon{
+            position:absolute;
+            left:14px;
+            color:#94a3b8;
+            font-size:14px;
+            pointer-events:none;
+        }
+
+        .input-wrap input{
+            width:100%;
+            padding:13px 40px 13px 40px;
+            border-radius:14px;
+            border:1px solid rgba(255,255,255,0.12);
+            background:rgba(2,6,23,0.65);
+            color:white;
+            font-size:14px;
+            outline:none;
+            transition:border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-wrap input:focus{
+            border-color:#60a5fa;
+            box-shadow:0 0 0 3px rgba(56,189,248,0.16);
+        }
+
+        .toggle-pw{
+            position:absolute;
+            right:12px;
+            background:none;
+            border:none;
+            color:#94a3b8;
+            cursor:pointer;
+            font-size:14px;
+            padding:4px;
+        }
+
+        .toggle-pw:hover{
+            color:#e2e8f0;
+        }
+
+        .login-error{
+            padding:10px 14px;
+            border-radius:12px;
+            background:rgba(248,113,113,0.12);
+            border:1px solid rgba(248,113,113,0.38);
+            color:#fca5a5;
+            font-size:13px;
+        }
+
+        .start-race-btn{
+            width:100%;
+            margin-top:6px;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            padding:15px 26px;
+            border:none;
+            border-radius:16px;
+            background:linear-gradient(135deg,#2563eb 0%,#7c3aed 60%,#38bdf8 100%);
+            color:white;
+            font-size:16px;
+            font-weight:700;
+            letter-spacing:0.04em;
+            text-transform:uppercase;
+            cursor:pointer;
+            box-shadow:0 12px 32px rgba(37,99,235,0.45);
+            transition:transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .start-race-btn:hover:not(:disabled){
+            transform:translateY(-2px);
+            box-shadow:0 16px 40px rgba(56,189,248,0.48);
+        }
+
+        .start-race-btn:disabled{
+            opacity:0.75;
+            cursor:wait;
+        }
+
+        .session-banner{
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            padding:16px;
+            border-radius:16px;
+            background:rgba(56,189,248,0.1);
+            border:1px solid rgba(56,189,248,0.28);
+            margin-bottom:18px;
+            text-align:center;
+        }
+
+        .session-banner p{
+            font-size:13.5px;
+            color:#e0f2fe;
+        }
+
+        .session-actions{
+            display:flex;
+            gap:10px;
+            justify-content:center;
+            flex-wrap:wrap;
+        }
+
+        .logout-link{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            padding:10px 16px;
+            border-radius:12px;
+            border:1px solid rgba(255,255,255,0.15);
+            background:rgba(255,255,255,0.06);
+            color:#cbd5e1;
+            text-decoration:none;
+            font-size:13px;
+        }
+
+        .logout-link:hover{
+            color:white;
+            border-color:#f87171;
+        }
+
+        @media(max-width:520px){
+            .launch-card{
+                padding:26px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Highway & Sports Car Background -->
+    <div class="race-backdrop" aria-hidden="true">
+        <canvas id="race-canvas"></canvas>
+        <div class="race-road-line"></div>
+        <div class="race-car-track">
+            <div class="race-car" id="hero-race-car">
+                <div class="car-underglow"></div>
+                <div class="car-boost-flame"></div>
+                <div class="car-headlight-beam"></div>
+                <svg class="car-svg" viewBox="0 0 520 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bodyGrad" x1="40" y1="30" x2="470" y2="130" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#312e81"/>
+                            <stop offset="45%" stop-color="#2563eb"/>
+                            <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                        <linearGradient id="glassGrad" x1="160" y1="36" x2="340" y2="85" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85"/>
+                            <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.9"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M52 72 L24 54 L56 54 L76 74 Z" fill="#1e293b" stroke="#8b5cf6" stroke-width="2"/>
+                    <path d="M44 114 C44 90 66 78 108 72 L166 40 C200 24 268 24 316 40 L374 68 C430 74 472 86 488 106 C492 114 486 126 472 128 L60 128 C48 128 44 122 44 114 Z" fill="url(#bodyGrad)" stroke="#93c5fd" stroke-width="2"/>
+                    <path d="M174 46 C206 32 262 32 302 46 L348 70 L146 70 Z" fill="url(#glassGrad)"/>
+                    <path d="M100 94 L424 94" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.75" stroke-linecap="round"/>
+                    <rect x="46" y="88" width="16" height="7" rx="3" fill="#f43f5e"/>
+                    <path d="M454 94 L482 98 L474 106 L450 102 Z" fill="#e0f2fe"/>
+                    <g transform="translate(128, 126)">
+                        <circle r="32" fill="#090d16" stroke="#334155" stroke-width="3"/>
+                        <g class="wheel-spokes">
+                            <circle r="20" fill="#0f172a" stroke="#8b5cf6" stroke-width="2.5"/>
+                            <path d="M-16 0 H16 M0 -16 V16 M-11 -11 L11 11 M-11 11 L11 -11" stroke="#38bdf8" stroke-width="2"/>
+                        </g>
+                        <circle r="6" fill="#e0f2fe"/>
+                    </g>
+                    <g transform="translate(392, 126)">
+                        <circle r="32" fill="#090d16" stroke="#334155" stroke-width="3"/>
+                        <g class="wheel-spokes">
+                            <circle r="20" fill="#0f172a" stroke="#8b5cf6" stroke-width="2.5"/>
+                            <path d="M-16 0 H16 M0 -16 V16 M-11 -11 L11 11 M-11 11 L11 -11" stroke="#38bdf8" stroke-width="2"/>
+                        </g>
+                        <circle r="6" fill="#e0f2fe"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIRST PAGE: DRIVER LOGIN + START RACE -->
+    <main class="launch-card" id="launch-card">
+        <div class="card-header">
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                <span>AI Car Price Prediction</span>
+            </div>
+            <h1>Driver Login</h1>
+            <p class="subtitle">
+                Sign in to start the race and unlock car body types, engine specs &amp; instant price predictions.
+            </p>
+            <div class="stats-strip">
+                <div class="stat-chip"><strong>{{ makes_count }}</strong> Brands</div>
+                <div class="stat-chip"><strong>{{ body_types|length }}</strong> Body Types</div>
+                <div class="stat-chip"><strong>{{ fuel_types|length }}</strong> Fuel Types</div>
+            </div>
+        </div>
+
+        {% if user %}
+        <div class="session-banner">
+            <p>Signed in as <strong>{{ user.name }}</strong> ({{ user.email }})</p>
+            <div class="session-actions">
+                <button type="button" id="continue-race-btn" class="start-race-btn" style="width:auto;padding:11px 22px;font-size:14px;">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <span>Start Race</span>
+                </button>
+                <a href="/logout" class="logout-link">
+                    <i class="fa-solid fa-right-from-bracket"></i> Switch Account
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <form id="login-form" class="login-form" action="/login" method="POST" novalidate>
+            <div class="input-group">
+                <label for="login-name">Driver Name</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    <input id="login-name" type="text" name="name" value="{{ form_data.get('name', '') }}" placeholder="Enter your name" autocomplete="name" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="login-email">Email</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-envelope input-icon"></i>
+                    <input id="login-email" type="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" autocomplete="email" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="login-password">Password</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input id="login-password" type="password" name="password" placeholder="At least 4 characters" minlength="4" autocomplete="current-password" required>
+                    <button type="button" id="toggle-pw" class="toggle-pw" aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="login-error" class="login-error" {% if not error %}hidden{% endif %}>{{ error }}</div>
+
+            <button type="submit" id="start-race-btn" class="start-race-btn">
+                <i class="fa-solid fa-flag-checkered"></i>
+                <span>Login &amp; Start Race</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+    </main>
+
+    <script src="{{ url_for('static', filename='car-bg.js') }}"></script>
+    <script>
+        (function () {
+            const loginForm = document.getElementById('login-form');
+            const startBtn = document.getElementById('start-race-btn');
+            const continueBtn = document.getElementById('continue-race-btn');
+            const loginError = document.getElementById('login-error');
+            const raceCar = document.getElementById('hero-race-car');
+            const launchCard = document.getElementById('launch-card');
+            const pwInput = document.getElementById('login-password');
+            const togglePw = document.getElementById('toggle-pw');
+
+            function launchToEstimator(targetUrl) {
+                if (typeof window.triggerRaceTurbo === 'function') {
+                    window.triggerRaceTurbo();
+                }
+                if (raceCar) raceCar.classList.add('is-launching');
+                if (launchCard) launchCard.classList.add('is-fading');
+                setTimeout(() => {
+                    window.location.href = targetUrl || '/estimator';
+                }, 560);
+            }
+
+            if (togglePw && pwInput) {
+                togglePw.addEventListener('click', () => {
+                    const isPw = pwInput.type === 'password';
+                    pwInput.type = isPw ? 'text' : 'password';
+                    togglePw.innerHTML = isPw
+                        ? '<i class="fa-regular fa-eye-slash"></i>'
+                        : '<i class="fa-regular fa-eye"></i>';
+                });
+            }
+
+            if (continueBtn) {
+                continueBtn.addEventListener('click', () => {
+                    continueBtn.disabled = true;
+                    launchToEstimator('/estimator');
+                });
+            }
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginError.hidden = true;
+                startBtn.disabled = true;
+
+                const payload = {
+                    name: document.getElementById('login-name').value.trim(),
+                    email: document.getElementById('login-email').value.trim(),
+                    password: pwInput.value,
+                };
+
+                try {
+                    const res = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) {
+                        loginError.textContent = data.error || 'Please fill out all login fields.';
+                        loginError.hidden = false;
+                        startBtn.disabled = false;
+                        return;
+                    }
+                    launchToEstimator(data.redirect);
+                } catch (_err) {
+                    loginForm.submit();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
